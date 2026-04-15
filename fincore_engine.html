@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINCORE — Motor de Cálculo Financiero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:    #060c1a;--bg-surface:#0b1225;--bg-card:#101b32;--bg-hover:#162039;--bg-input:#0d1628;
+  --border:     #1a2640;--border-mid:#243554;
+  --accent:     #2d7aff;--accent-dim:#1a4a99;--accent-glow:#2d7aff30;
+  --teal:       #00d4b4;--teal-dim:#00d4b420;
+  --green:      #00c878;--green-dim:#00c87820;
+  --amber:      #ffa620;--amber-dim:#ffa62025;
+  --red:        #ff3f5c;--red-dim:#ff3f5c20;
+  --text-1:#e2ecff;--text-2:#7b94c4;--text-3:#3d5580;--text-4:#1e3060;
+  --font-ui:'DM Sans',sans-serif;--font-data:'DM Mono',monospace;--font-head:'Syne',sans-serif;
+  --r:4px;--rm:8px;--rl:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font-ui);background:var(--bg-deep);color:var(--text-1);font-size:13px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:210px;min-width:210px;background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:var(--font-head);font-weight:800;font-size:17px;letter-spacing:-0.5px;background:linear-gradient(135deg,#2d7aff,#00d4b4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:9px;color:var(--text-3);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-sec-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-4);padding:0 8px;margin:12px 0 4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--rm);cursor:pointer;font-size:12.5px;color:var(--text-2);transition:all .15s;position:relative}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-1)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--accent);border-radius:0 2px 2px 0}
+.ni{font-size:14px;width:18px;text-align:center}
+.nbadge{margin-left:auto;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;font-family:var(--font-data)}
+.nbadge.red{background:var(--red);color:#fff}
+.nbadge.amber{background:var(--amber);color:#000}
+.nbadge.blue{background:var(--accent);color:#fff}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:8px}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.uname{font-size:12px;font-weight:500}
+.urole{font-size:10px;color:var(--text-3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:50px;background:var(--bg-surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0}
+.bc{display:flex;align-items:center;gap:6px;font-size:12px}
+.bc-sep{color:var(--text-4)}
+.bc-curr{color:var(--text-1);font-weight:500}
+.bc-link{color:var(--text-2);cursor:pointer}
+.bc-link:hover{color:var(--accent)}
+.topbar-sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:11.5px;font-family:var(--font-ui);font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-g{background:transparent;color:var(--text-2);border:1px solid var(--border)}
+.btn-g:hover{background:var(--bg-hover);color:var(--text-1)}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:hover{background:#3d8aff}
+.btn-t{background:var(--teal-dim);color:var(--teal);border:1px solid var(--teal)}
+.btn-t:hover{background:var(--teal);color:#000}
+.btn-sm{padding:4px 9px;font-size:11px}
+.page{flex:1;overflow-y:auto;padding:18px;display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* KPI BANNER */
+.kpi-banner{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.kpi-b{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rm);padding:14px 14px 12px;position:relative;overflow:hidden}
+.kpi-b::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-b.green::after{background:var(--green)}
+.kpi-b.amber::after{background:var(--amber)}
+.kpi-b.red::after{background:var(--red)}
+.kpi-b.blue::after{background:var(--accent)}
+.kpi-b-label{font-size:9px;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.kpi-b-val{font-family:var(--font-data);font-size:22px;font-weight:500;line-height:1}
+.kpi-b-val.green{color:var(--green)}
+.kpi-b-val.amber{color:var(--amber)}
+.kpi-b-val.red{color:var(--red)}
+.kpi-b-val.blue{color:var(--accent)}
+.kpi-b-val.white{color:var(--text-1)}
+.kpi-b-sub{font-size:9px;color:var(--text-3);margin-top:4px}
+.kpi-b-delta{font-family:var(--font-data);font-size:9px;margin-top:4px;display:inline-block;padding:1px 5px;border-radius:3px}
+.kpi-b-delta.neg{background:var(--red-dim);color:var(--red)}
+.kpi-b-delta.pos{background:var(--green-dim);color:var(--green)}
+.kpi-b-delta.neu{background:var(--bg-hover);color:var(--text-3)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:14px;flex-shrink:0}
+.tab{padding:8px 14px;font-size:12px;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text-1)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* SECTION */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-title{font-family:var(--font-head);font-size:13px;font-weight:600}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rl);padding:16px}
+.card-title{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:12px}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse}
+.dt th{text-align:left;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);padding:7px 10px;border-bottom:1px solid var(--border);font-weight:400;white-space:nowrap}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:var(--bg-hover)}
+.dt tr.clickable{cursor:pointer}
+.tag{display:inline-block;font-size:9.5px;padding:2px 6px;border-radius:3px;font-family:var(--font-data)}
+.tag-blue{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent)}
+.tag-teal{background:var(--teal-dim);border:1px solid var(--teal);color:var(--teal)}
+.tag-neutral{background:var(--bg-hover);border:1px solid var(--border-mid);color:var(--text-2)}
+.semaforo{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 8px;border-radius:20px;font-family:var(--font-data);font-weight:500}
+.semaforo.ok{background:var(--green-dim);color:var(--green)}
+.semaforo.alert{background:var(--amber-dim);color:var(--amber)}
+.semaforo.err{background:var(--red-dim);color:var(--red)}
+.semaforo.pend{background:var(--bg-hover);color:var(--text-3)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.mono{font-family:var(--font-data)}
+
+/* CHARTS */
+.chart-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:14px}
+.chart-title{font-size:11px;font-weight:600;margin-bottom:4px}
+.chart-sub{font-size:10px;color:var(--text-3);margin-bottom:12px}
+svg{width:100%;display:block}
+
+/* INPUTS */
+.input-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.input-group{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rm);padding:14px}
+.ig-title{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.input-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.input-row:last-child{margin-bottom:0}
+.ir-label{font-size:11.5px;color:var(--text-2);flex:1;min-width:0}
+.ir-sub{font-size:9px;color:var(--text-3)}
+.num-in{width:90px;background:var(--bg-input);border:1px solid var(--border-mid);color:var(--text-1);font-family:var(--font-data);font-size:12px;padding:4px 8px;border-radius:var(--r);text-align:right}
+.num-in:focus{outline:none;border-color:var(--accent)}
+.num-in.changed{border-color:var(--amber);color:var(--amber)}
+.unit-tag{font-size:9px;color:var(--text-3);white-space:nowrap;min-width:30px;text-align:right}
+
+/* IMPACT PANEL */
+.impact-wrap{display:grid;grid-template-columns:1fr 260px;gap:12px}
+.impact-sidebar{display:flex;flex-direction:column;gap:10px}
+.imp-kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rm);padding:13px}
+.imp-kpi-name{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-3)}
+.imp-kpi-val{font-family:var(--font-data);font-size:24px;font-weight:500;margin-top:4px;line-height:1}
+.imp-kpi-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
+.imp-kpi-prev{font-family:var(--font-data);font-size:11px;color:var(--text-3)}
+.imp-delta{font-family:var(--font-data);font-size:10px;padding:1px 5px;border-radius:3px}
+.imp-delta.neg{background:var(--red-dim);color:var(--red)}
+.imp-delta.pos{background:var(--green-dim);color:var(--green)}
+.imp-delta.neu{background:var(--bg-hover);color:var(--text-3)}
+
+/* SENSITIVITY */
+.sens-wrap{overflow-x:auto}
+.sens-table{border-collapse:collapse;font-family:var(--font-data);font-size:10px}
+.sens-table th{padding:6px 10px;background:var(--bg-surface);color:var(--text-3);border:1px solid var(--border);font-weight:400;white-space:nowrap}
+.sens-table td{padding:5px 10px;border:1px solid var(--border);text-align:center;white-space:nowrap;cursor:default;transition:filter .1s}
+.sens-table td:hover{filter:brightness(1.3)}
+.cell-base{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+
+/* WATERFALL BARS */
+.wf-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.wf-label{font-size:11px;color:var(--text-2);width:150px;flex-shrink:0;text-align:right}
+.wf-bar-wrap{flex:1;height:18px;position:relative}
+.wf-bar{height:100%;border-radius:2px;transition:width .3s}
+.wf-val{font-family:var(--font-data);font-size:11px;color:var(--text-1);min-width:70px;flex-shrink:0}
+
+/* PL TABLE */
+.pl-row{display:flex;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--border);font-size:12.5px;transition:background .1s}
+.pl-row:hover{background:var(--bg-hover)}
+.pl-row.total{font-weight:600;background:var(--bg-hover)}
+.pl-row.subtotal{color:var(--text-2);font-size:11.5px}
+.pl-row.separator{border-top:2px solid var(--border-mid);margin-top:2px}
+.pl-val{font-family:var(--font-data);font-size:12.5px;text-align:right}
+
+/* MONTHLY TABLE */
+.monthly-table-wrap{max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--rm)}
+
+/* CHIP */
+.chip{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--bg-hover);border:1px solid var(--border);color:var(--text-2)}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ SIDEBAR ══════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">FINCORE</div>
+    <div class="logo-sub">Motor de Cálculo</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec-label">Principal</div>
+    <div class="nav-item" id="nav-portfolio" onclick="showPage('portfolio',this)">
+      <span class="ni">⬛</span>Portafolio <span class="nbadge amber">3</span>
+    </div>
+
+    <div class="nav-sec-label">Proyecto activo</div>
+    <div class="nav-item active" id="nav-cockpit" onclick="showPage('cockpit',this)">
+      <span class="ni">🏗</span>Kulkana — E1
+    </div>
+
+    <div class="nav-sec-label">Módulos</div>
+    <div class="nav-item" onclick="showPage('proyeccion',this)">
+      <span class="ni">📐</span>Proyección
+    </div>
+    <div class="nav-item" onclick="showPage('resultados',this)">
+      <span class="ni">📊</span>Resultados
+    </div>
+    <div class="nav-item" onclick="showPage('sensibilidad',this)">
+      <span class="ni">🎛</span>Sensibilidad
+    </div>
+    <div class="nav-item" onclick="showPage('pyl',this)">
+      <span class="ni">📋</span>Estado de resultados
+    </div>
+    <div class="nav-item" onclick="showPage('flujos',this)">
+      <span class="ni">📅</span>Flujo mensual
+    </div>
+    <div class="nav-item" onclick="showPage('versiones',this)">
+      <span class="ni">🗂</span>Versiones <span class="nbadge blue">v2.3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('config',this)">
+      <span class="ni">⚙️</span>Supuestos
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">RL</div>
+      <div><div class="uname">Raúl</div><div class="urole">Finanzas · Desarrollo</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═════════════════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="bc" id="bc"><span class="bc-curr">Kulkana — Etapa 1</span></div>
+    <div class="topbar-sp"></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span style="font-size:10px;color:var(--text-3)">Último cálculo: <span id="last-calc" style="color:var(--teal)">—</span></span>
+      <button class="btn btn-g btn-sm" onclick="resetToDefaults()">↩ Restaurar defaults</button>
+      <button class="btn btn-t btn-sm" onclick="recalculate();showPage('resultados',null)">⚡ Recalcular todo</button>
+      <button class="btn btn-p btn-sm">📤 Exportar</button>
+    </div>
+  </div>
+
+  <!-- ═══ PORTAFOLIO ═══════════════════════════════════════════ -->
+  <div class="page" id="page-portfolio">
+    <div style="margin-bottom:18px"><div class="sec-title" style="font-family:var(--font-head);font-size:20px">Torre de Control</div><div style="color:var(--text-2);font-size:12px;margin-top:2px">Portafolio · Abril 2026</div></div>
+    <div class="kpi-banner">
+      <div class="kpi-b blue"><div class="kpi-b-label">Proyectos activos</div><div class="kpi-b-val blue">5</div><div class="kpi-b-sub">en 3 fondos</div></div>
+      <div class="kpi-b green"><div class="kpi-b-label">Al día</div><div class="kpi-b-val green">3</div><div class="kpi-b-sub">sin alertas</div></div>
+      <div class="kpi-b amber"><div class="kpi-b-label">Corte pendiente</div><div class="kpi-b-val amber">2</div><div class="kpi-b-sub">reales por cargar</div></div>
+      <div class="kpi-b amber"><div class="kpi-b-label">Validación</div><div class="kpi-b-val amber">5</div><div class="kpi-b-sub">checks abiertos</div></div>
+      <div class="kpi-b red"><div class="kpi-b-label">Desviación &gt;150bps</div><div class="kpi-b-val red">1</div><div class="kpi-b-sub">vs underwriting</div></div>
+      <div class="kpi-b blue"><div class="kpi-b-label">Para aprobar</div><div class="kpi-b-val white">2</div><div class="kpi-b-sub">versiones listas</div></div>
+    </div>
+    <table class="dt">
+      <thead><tr><th>Proyecto</th><th>Fondo</th><th>Estatus</th><th>TIR actual</th><th>vs UW</th><th>Versión</th><th>Último cambio</th><th></th></tr></thead>
+      <tbody>
+        <tr class="clickable" onclick="showPage('cockpit',document.getElementById('nav-cockpit'))">
+          <td><div style="font-weight:500">Kulkana — E1</div><div style="font-size:10px;color:var(--text-3)">SFH+SFL+Condo · GDL</div></td>
+          <td><span class="tag tag-neutral">Fondo II</span></td>
+          <td><span class="semaforo alert"><span class="dot"></span>Con alertas</span></td>
+          <td class="mono" id="ptf-tir" style="color:var(--amber)">—%</td>
+          <td class="mono" id="ptf-delta" style="color:var(--red);font-size:11px">—</td>
+          <td><span class="tag tag-blue">v2.3</span></td>
+          <td class="mono" style="font-size:10px;color:var(--text-3)">Apr 10</td>
+          <td><span style="color:var(--accent);font-size:11px;cursor:pointer">Ver →</span></td>
+        </tr>
+        <tr><td><div style="font-weight:500">Kulkana — E2</div><div style="font-size:10px;color:var(--text-3)">SFH · GDL</div></td><td><span class="tag tag-neutral">Fondo II</span></td><td><span class="semaforo ok"><span class="dot"></span>Al día</span></td><td class="mono" style="color:var(--green)">19.4%</td><td class="mono" style="color:var(--teal);font-size:11px">+45bps</td><td><span class="tag tag-teal">v1.8</span></td><td class="mono" style="font-size:10px;color:var(--text-3)">Apr 12</td><td><span style="color:var(--accent);font-size:11px;cursor:pointer">Ver →</span></td></tr>
+        <tr><td><div style="font-weight:500">Monterra — E1</div><div style="font-size:10px;color:var(--text-3)">Condo · MTY</div></td><td><span class="tag tag-neutral">Fondo I</span></td><td><span class="semaforo err"><span class="dot"></span>Atrasado</span></td><td class="mono" style="color:var(--text-3)">—</td><td>—</td><td><span class="tag tag-neutral">v0.9</span></td><td class="mono" style="font-size:10px;color:var(--red)">Apr 01</td><td><span style="color:var(--red);font-size:11px;cursor:pointer">Resolver →</span></td></tr>
+        <tr><td><div style="font-weight:500">Parques del Sol</div><div style="font-size:10px;color:var(--text-3)">SFH · CDMX</div></td><td><span class="tag tag-neutral">Fondo I</span></td><td><span class="semaforo ok"><span class="dot"></span>Al día</span></td><td class="mono" style="color:var(--green)">22.1%</td><td class="mono" style="color:var(--teal);font-size:11px">+210bps</td><td><span class="tag tag-teal">v3.0</span></td><td class="mono" style="font-size:10px;color:var(--text-3)">Apr 13</td><td><span style="color:var(--accent);font-size:11px;cursor:pointer">Ver →</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ COCKPIT ══════════════════════════════════════════════ -->
+  <div class="page active" id="page-cockpit">
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rl);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:18px">
+      <div style="width:38px;height:38px;border-radius:var(--rm);background:linear-gradient(135deg,#1a4a99,#2d7aff);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🏗</div>
+      <div style="flex:1">
+        <div style="font-family:var(--font-head);font-size:17px;font-weight:700">Kulkana — Etapa 1</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px">Fondo II · SFH+SFL+Condo · GDL · Corte: Mar 2026 · <span class="tag tag-blue">v2.3</span></div>
+        <div class="chip-row">
+          <span class="chip" style="border-color:#2d7aff55;color:#2d7aff">190 unidades</span>
+          <span class="chip" style="border-color:#ffa62055;color:#ffa620">48 meses</span>
+          <span class="chip" style="border-color:#00c87855;color:#00c878">Motor activo</span>
+        </div>
+      </div>
+      <div id="cockpit-kpis" style="display:flex;gap:10px"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="showCockpitTab('resumen',this)">📋 Resumen</div>
+      <div class="tab" onclick="showCockpitTab('proyeccion-tab',this)">📐 Proyección</div>
+      <div class="tab" onclick="showCockpitTab('resultados-tab',this)">📊 Resultados</div>
+      <div class="tab" onclick="showCockpitTab('sensibilidad-tab',this)">🎛 Sensibilidad</div>
+      <div class="tab" onclick="showCockpitTab('pyl-tab',this)">📋 P&L</div>
+      <div class="tab" onclick="showCockpitTab('flujos-tab',this)">📅 Flujos</div>
+    </div>
+
+    <!-- RESUMEN TAB -->
+    <div class="tab-content active" id="ctab-resumen">
+      <div id="cockpit-kpi-banner"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="card">
+          <div class="card-title">P&L Resumen</div>
+          <div id="ck-pl"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estructura de financiamiento</div>
+          <div id="ck-fin"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estado del modelo</div>
+          <div id="ck-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROYECCION TAB -->
+    <div class="tab-content" id="ctab-proyeccion-tab">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:12px;color:var(--text-2)">Modifica los supuestos del modelo. Los KPIs se recalculan al hacer cambios.</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-g btn-sm" onclick="resetToDefaults()">↩ Reset</button>
+          <button class="btn btn-t btn-sm" onclick="recalculate();showCockpitTab('resultados-tab',null)">⚡ Recalcular → Resultados</button>
+        </div>
+      </div>
+      <div class="impact-wrap">
+        <div>
+          <div class="input-grid" id="input-grid"></div>
+        </div>
+        <div class="impact-sidebar" id="impact-sidebar"></div>
+      </div>
+    </div>
+
+    <!-- RESULTADOS TAB -->
+    <div class="tab-content" id="ctab-resultados-tab">
+      <div id="resultados-inner"></div>
+    </div>
+
+    <!-- SENSIBILIDAD TAB -->
+    <div class="tab-content" id="ctab-sensibilidad-tab">
+      <div id="sensibilidad-inner"></div>
+    </div>
+
+    <!-- P&L TAB -->
+    <div class="tab-content" id="ctab-pyl-tab">
+      <div id="pyl-inner"></div>
+    </div>
+
+    <!-- FLUJOS TAB -->
+    <div class="tab-content" id="ctab-flujos-tab">
+      <div id="flujos-inner"></div>
+    </div>
+  </div>
+
+  <!-- STANDALONE PAGES (point back to cockpit tabs) -->
+  <div class="page" id="page-proyeccion"></div>
+  <div class="page" id="page-resultados"></div>
+  <div class="page" id="page-sensibilidad"></div>
+  <div class="page" id="page-pyl"></div>
+  <div class="page" id="page-flujos"></div>
+  <div class="page" id="page-versiones">
+    <div style="font-family:var(--font-head);font-size:20px;margin-bottom:4px">Versiones</div>
+    <div style="color:var(--text-2);font-size:12px;margin-bottom:18px">Historial de versiones del modelo — Kulkana E1</div>
+    <div style="position:relative;padding-left:20px">
+      <div style="position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border)"></div>
+      <div id="ver-timeline"></div>
+    </div>
+  </div>
+  <div class="page" id="page-config">
+    <div style="font-family:var(--font-head);font-size:20px;margin-bottom:4px">Supuestos del modelo</div>
+    <div style="color:var(--text-2);font-size:12px;margin-bottom:18px">Vista completa de parámetros activos</div>
+    <div class="input-grid" id="config-input-grid"></div>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════
+// FINANCIAL MODEL ENGINE
+// Unidades monetarias: MXN millones
+// ═══════════════════════════════════════════════════════════════
+
+const DEFAULTS = {
+  // Unit Mix
+  sfh_units:80, sfh_abs:7, precio_sfh:3.20,
+  sfl_units:70, sfl_abs:6, precio_sfl:0.90,
+  condo_units:40, condo_abs:4, precio_condo:2.00,
+  // Pricing
+  apreciacion_anual:0.06, comision_venta:0.035, titulacion_pct:0.02,
+  // Payment plan
+  enganche_pct:0.10, mensualidades_pct:0.10, balloon_pct:0.80,
+  closing_lag:18, sales_start:2,
+  // Costs
+  land_m:60, capex_m:155, capex_start:1, capex_dur:28, opex_annual_m:5,
+  // Financing
+  tiie:0.095, cp_spread:0.030, cp_aforo:0.70, cp_max_m:120, cp_comision:0.0075,
+  // Tax / Macro
+  iva_tasa:0.16, isr_tasa:0.30, wacc:0.12,
+  months:48
+};
+
+let currentParams = { ...DEFAULTS };
+let R = null; // model results
+
+function sCurve(x) { return 1 / (1 + Math.exp(-8 * (x - 0.5))); }
+
+function runModel(p) {
+  const T = p.months;
+  const Z = () => new Array(T).fill(0);
+
+  // Arrays
+  const sfh_s=Z(),sfl_s=Z(),condo_s=Z();
+  const sfh_e=Z(),sfl_e=Z(),condo_e=Z();
+  const col_eng=Z(),col_men=Z(),col_esc_cash=Z();
+  const rev_sfh=Z(),rev_sfl=Z(),rev_condo=Z();
+  const capex=Z(),opex=Z(),comisiones=Z(),titul=Z();
+  const cp_draw=Z(),cp_repay=Z(),cp_int=Z(),cp_bal=Z();
+  const iva_tras=Z(),iva_acr=Z(),iva_net=Z();
+  const isr=Z();
+  const cf_proj=Z(),cf_lev=Z(),cf_eq=Z(),cum_eq=Z();
+  const income_accrual=Z();
+
+  // 1. Sales schedule
+  let sfh_r=p.sfh_units, sfl_r=p.sfl_units, condo_r=p.condo_units;
+  for (let t=p.sales_start; t<T; t++) {
+    sfh_s[t]=Math.min(p.sfh_abs, sfh_r); sfh_r-=sfh_s[t];
+    sfl_s[t]=Math.min(p.sfl_abs, sfl_r); sfl_r-=sfl_s[t];
+    condo_s[t]=Math.min(p.condo_abs, condo_r); condo_r-=condo_s[t];
+  }
+
+  // 2. Closing schedule (lag months after sale)
+  const lag = p.closing_lag;
+  for (let t=lag; t<T; t++) { sfh_e[t]=sfh_s[t-lag]; sfl_e[t]=sfl_s[t-lag]; condo_e[t]=condo_s[t-lag]; }
+
+  // Appreciation factor
+  const apr = (t) => Math.pow(1 + p.apreciacion_anual/12, t);
+
+  // Unit price at sale time s (base × appreciation)
+  const saleVal = (t) =>
+    sfh_s[t]*p.precio_sfh*apr(t) + sfl_s[t]*p.precio_sfl*apr(t) + condo_s[t]*p.precio_condo*apr(t);
+  const escVal = (t) =>
+    sfh_e[t]*p.precio_sfh*apr(t) + sfl_e[t]*p.precio_sfl*apr(t) + condo_e[t]*p.precio_condo*apr(t);
+
+  // 3. Collections (cash basis)
+  for (let t=0; t<T; t++) {
+    // Enganche at sale
+    col_eng[t] = saleVal(t) * p.enganche_pct;
+    // Mensualidades: for each open sale, monthly payment
+    const men_rate = p.mensualidades_pct / lag;
+    for (let s=Math.max(0,t-lag+1); s<=t && s<T; s++) {
+      col_men[t] += saleVal(s) * men_rate;
+    }
+    // Balloon at escrituración
+    col_esc_cash[t] = escVal(t) * p.balloon_pct;
+  }
+
+  // 4. Revenue (accrual - recognized at escrituración)
+  for (let t=0; t<T; t++) {
+    const netPct = 1 - p.comision_venta - p.titulacion_pct;
+    rev_sfh[t]   = sfh_e[t]*p.precio_sfh*apr(t)*netPct;
+    rev_sfl[t]   = sfl_e[t]*p.precio_sfl*apr(t)*netPct;
+    rev_condo[t] = condo_e[t]*p.precio_condo*apr(t)*netPct;
+    income_accrual[t] = rev_sfh[t]+rev_sfl[t]+rev_condo[t];
+    comisiones[t] = escVal(t)*p.comision_venta;
+    titul[t]      = escVal(t)*p.titulacion_pct;
+  }
+
+  // 5. CAPEX (S-curve), OPEX
+  let capex_acum = 0;
+  for (let t=0; t<T; t++) {
+    if (t>=p.capex_start && t<p.capex_start+p.capex_dur) {
+      const xc=(t-p.capex_start+1)/p.capex_dur, xp=(t-p.capex_start)/p.capex_dur;
+      capex[t] = p.capex_m*(sCurve(xc)-sCurve(xp));
+    }
+    opex[t] = p.opex_annual_m/12;
+  }
+
+  // 6. IVA
+  let iva_fav=0;
+  for (let t=0; t<T; t++) {
+    iva_tras[t] = escVal(t)*0.70*p.iva_tasa; // 70% gravado (excl. terreno)
+    iva_acr[t]  = (capex[t]+opex[t]*0.6)*p.iva_tasa;
+    const bruto = iva_tras[t]-iva_acr[t];
+    if (bruto>0){ iva_net[t]=Math.max(0,bruto-iva_fav); iva_fav=Math.max(0,iva_fav-bruto); }
+    else { iva_fav+=(-bruto); iva_net[t]=0; }
+  }
+
+  // 7. ISR (annual, computed at end of each year on cumulative accrual result)
+  let acum_rev=0, acum_cost=0, isr_paid=0;
+  for (let t=0; t<T; t++) {
+    acum_rev  += income_accrual[t];
+    acum_cost += capex[t]+opex[t]+comisiones[t]+titul[t];
+    if ((t+1)%12===0 || t===T-1) {
+      const result_fiscal = acum_rev - acum_cost;
+      if (result_fiscal>0) {
+        const isr_due = result_fiscal*p.isr_tasa - isr_paid;
+        isr[t] = Math.max(0, isr_due);
+        isr_paid += isr[t];
+      }
+    }
+  }
+
+  // 8. Unlevered project CF
+  for (let t=0; t<T; t++) {
+    const land = (t===0) ? p.land_m : 0;
+    const cp_comm_t0 = (t===0) ? p.cp_max_m*p.cp_comision : 0;
+    cf_proj[t] = (col_eng[t]+col_men[t]+col_esc_cash[t]) - capex[t] - opex[t]
+                 - comisiones[t] - titul[t] - iva_net[t] - isr[t] - land - cp_comm_t0;
+  }
+
+  // 9. Financing engine
+  let bal=0; capex_acum=0;
+  const monthly_rate = (p.tiie+p.cp_spread)/12;
+  for (let t=0; t<T; t++) {
+    capex_acum += capex[t];
+    cp_int[t] = bal*monthly_rate;
+    const avail = Math.max(0, Math.min(capex_acum*p.cp_aforo, p.cp_max_m)-bal);
+    const cf_before = cf_proj[t] - cp_int[t];
+    if (cf_before<0) { cp_draw[t]=Math.min(-cf_before, avail); }
+    else if (bal>0)  { cp_repay[t]=Math.min(cf_before, bal); }
+    bal = bal+cp_draw[t]-cp_repay[t];
+    cp_bal[t] = bal;
+    cf_lev[t] = cf_proj[t] - cp_int[t] + cp_draw[t] - cp_repay[t];
+  }
+
+  // 10. Equity CF & cumulative
+  for (let t=0; t<T; t++) { cf_eq[t] = cf_lev[t]; }
+  let running=0;
+  for (let t=0; t<T; t++) { running+=cf_eq[t]; cum_eq[t]=running; }
+
+  // ── KPIs ──────────────────────────────────────────────────
+  const tirLev = computeIRR(cf_eq)*100;
+  const vpn = computeNPV(p.wacc/12, cf_eq);
+  const peak = -Math.min(...cum_eq, 0);
+  let inv=0, ret=0;
+  cf_eq.forEach(v => v<0 ? inv+=(-v) : ret+=v);
+  const multiple = inv>0 ? ret/inv : 0;
+  let payback=T;
+  for (let t=1; t<T; t++) { if (cum_eq[t]>=0&&cum_eq[t-1]<0){payback=t;break;} }
+
+  const totRev = sum(income_accrual);
+  const totCapex = sum(capex);
+  const totLand = p.land_m;
+  const totOpex = sum(opex);
+  const totComisiones = sum(comisiones);
+  const totTitul = sum(titul);
+  const grossRev = (p.sfh_units*p.precio_sfh + p.sfl_units*p.precio_sfl + p.condo_units*p.precio_condo);
+  const grossProfit = totRev - totCapex - totLand;
+  const marginBruto = totRev>0 ? grossProfit/totRev : 0;
+  const operatingProfit = grossProfit - totOpex - totComisiones - totTitul;
+  const totInterest = sum(cp_int);
+  const ebit = operatingProfit - totInterest;
+  const totIsr = sum(isr);
+  const netIncome = ebit - totIsr;
+  const ebitda = operatingProfit;
+
+  return {
+    T, p,
+    // monthly
+    sfh_s,sfl_s,condo_s, sfh_e,sfl_e,condo_e,
+    col_eng,col_men,col_esc_cash,
+    rev_sfh,rev_sfl,rev_condo,income_accrual,
+    capex,opex,comisiones,titul,
+    cp_draw,cp_repay,cp_int,cp_bal,
+    iva_tras,iva_acr,iva_net,isr,
+    cf_proj,cf_lev,cf_eq,cum_eq,
+    // kpis
+    kpis:{
+      tirLev, vpn, peak, multiple, payback,
+      totRev,grossRev,totCapex,totLand,totOpex,totComisiones,totTitul,totInterest,totIsr,
+      grossProfit,marginBruto,operatingProfit,ebit,netIncome,ebitda,
+      cpMaxBal:Math.max(...cp_bal,0),
+      totalUnits:p.sfh_units+p.sfl_units+p.condo_units,
+    }
+  };
+}
+
+// XIRR: binary search on annual rate
+function computeIRR(cfs) {
+  let lo=-0.999, hi=20;
+  for (let i=0; i<400; i++) {
+    const mid=(lo+hi)/2, r=mid/12;
+    const npv=cfs.reduce((s,v,t)=>s+v/Math.pow(1+r,t),0);
+    if (Math.abs(npv)<0.0001) return mid;
+    npv>0 ? lo=mid : hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+function computeNPV(monthly_rate, cfs) {
+  return cfs.reduce((s,v,t)=>s+v/Math.pow(1+monthly_rate,t),0);
+}
+
+function sum(arr) { return arr.reduce((s,v)=>s+v,0); }
+function fmt(v,d=1) { return v.toFixed(d); }
+function fmtM(v) {
+  const abs=Math.abs(v);
+  if(abs>=1000) return (v/1000).toFixed(1)+'B';
+  if(abs>=1)    return v.toFixed(1)+'M';
+  return (v*1000).toFixed(0)+'K';
+}
+function fmtPct(v) { return (v*100).toFixed(1)+'%'; }
+
+// ═══════════════════════════════════════════════════════════════
+// CHART RENDERING
+// ═══════════════════════════════════════════════════════════════
+
+function buildCFChart(cf_eq, cum_eq, T) {
+  const W=760, H=180, ml=40, mr=15, mt=16, mb=28;
+  const pw=W-ml-mr, ph=H-mt-mb;
+  const maxAbs=Math.max(...cf_eq.map(Math.abs),0.01);
+  const maxCum=Math.max(Math.abs(Math.min(...cum_eq,0)), Math.abs(Math.max(...cum_eq,0)),0.01);
+  const zy=mt+ph*0.55; // zero line offset up slightly (more negative than positive)
+  const bw=pw/T*0.65;
+
+  let svgParts=[`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">`];
+
+  // Grid lines
+  for(let g=0;g<=4;g++){
+    const y=mt+g*(ph/4);
+    svgParts.push(`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#1a2640" stroke-width="0.5"/>`);
+  }
+  // Zero line
+  svgParts.push(`<line x1="${ml}" y1="${zy}" x2="${W-mr}" y2="${zy}" stroke="#243554" stroke-width="1" stroke-dasharray="3,3"/>`);
+  svgParts.push(`<text x="${ml-4}" y="${zy+4}" fill="#3d5580" font-size="8" text-anchor="end">0</text>`);
+
+  // Y axis labels
+  const topVal = maxAbs*0.9;
+  svgParts.push(`<text x="${ml-4}" y="${mt+8}" fill="#3d5580" font-size="8" text-anchor="end">+${fmtM(topVal)}</text>`);
+  svgParts.push(`<text x="${ml-4}" y="${H-mb+5}" fill="#3d5580" font-size="8" text-anchor="end">-${fmtM(topVal)}</text>`);
+
+  // CF Bars
+  for(let t=0;t<T;t++) {
+    const x=ml+(t+0.175)*(pw/T);
+    const v=cf_eq[t];
+    const bh=Math.min(Math.abs(v)/maxAbs*(ph*0.45), ph*0.45);
+    const y=v>=0 ? zy-bh : zy;
+    const fill=v>=0?'#00c878':'#ff3f5c';
+    svgParts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" opacity="0.75" rx="1"/>`);
+  }
+
+  // Cumulative line
+  let path='';
+  for(let t=0;t<T;t++){
+    const x=ml+(t+0.5)*(pw/T);
+    const y=zy - (cum_eq[t]/maxCum)*(ph*0.45);
+    path+=(t===0?'M':'L')+`${x.toFixed(1)},${y.toFixed(1)}`;
+  }
+  svgParts.push(`<path d="${path}" fill="none" stroke="#2d7aff" stroke-width="1.8" opacity="0.9"/>`);
+
+  // Mark peak capital
+  let peakT=-1; let minCum=0;
+  for(let t=0;t<T;t++){ if(cum_eq[t]<minCum){minCum=cum_eq[t];peakT=t;} }
+  if(peakT>=0){
+    const px=ml+(peakT+0.5)*(pw/T);
+    const py=zy-(cum_eq[peakT]/maxCum)*(ph*0.45);
+    svgParts.push(`<polygon points="${px},${py-6} ${px-5},${py+2} ${px+5},${py+2}" fill="#ffa620" opacity="0.9"/>`);
+    svgParts.push(`<text x="${px}" y="${py-10}" fill="#ffa620" font-size="8" text-anchor="middle">Peak M${peakT}</text>`);
+  }
+
+  // Mark zero-crossing (payback)
+  for(let t=1;t<T;t++){
+    if(cum_eq[t]>=0&&cum_eq[t-1]<0){
+      const px=ml+(t+0.5)*(pw/T);
+      svgParts.push(`<line x1="${px}" y1="${mt}" x2="${px}" y2="${zy}" stroke="#00c878" stroke-width="1" stroke-dasharray="2,2" opacity="0.6"/>`);
+      svgParts.push(`<text x="${px}" y="${mt+10}" fill="#00c878" font-size="8" text-anchor="middle">Payback M${t}</text>`);
+      break;
+    }
+  }
+
+  // X labels
+  for(let t=0;t<T;t+=6){
+    const x=ml+(t+0.5)*(pw/T);
+    svgParts.push(`<text x="${x.toFixed(1)}" y="${H-mb+14}" fill="#3d5580" font-size="8" text-anchor="middle">M${t}</text>`);
+  }
+
+  // Legend
+  svgParts.push(`<rect x="${W-mr-100}" y="${mt}" width="8" height="8" fill="#00c878" rx="1"/>`);
+  svgParts.push(`<text x="${W-mr-89}" y="${mt+8}" fill="#7b94c4" font-size="8">CF Mensual +</text>`);
+  svgParts.push(`<rect x="${W-mr-100}" y="${mt+12}" width="8" height="8" fill="#ff3f5c" rx="1"/>`);
+  svgParts.push(`<text x="${W-mr-89}" y="${mt+20}" fill="#7b94c4" font-size="8">CF Mensual −</text>`);
+  svgParts.push(`<line x1="${W-mr-100}" y1="${mt+27}" x2="${W-mr-92}" y2="${mt+27}" stroke="#2d7aff" stroke-width="2"/>`);
+  svgParts.push(`<text x="${W-mr-89}" y="${mt+31}" fill="#7b94c4" font-size="8">Equity Acumulado</text>`);
+
+  svgParts.push('</svg>');
+  return svgParts.join('');
+}
+
+function buildRevChart(rev_sfh, rev_sfl, rev_condo, capex, T) {
+  const W=760, H=140, ml=44, mr=15, mt=12, mb=22;
+  const pw=W-ml-mr, ph=H-mt-mb;
+  const maxRev=Math.max(...rev_sfh.map((v,i)=>v+rev_sfl[i]+rev_condo[i]),0.01);
+  const maxCap=Math.max(...capex,0.01);
+  const maxY=Math.max(maxRev,maxCap)*1.1;
+  const bw=pw/T*0.70;
+
+  let s=[`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`];
+  // Grid
+  [0.25,0.5,0.75,1].forEach(g=>{
+    const y=mt+ph*(1-g);
+    s.push(`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#1a2640" stroke-width="0.5"/>`);
+    s.push(`<text x="${ml-4}" y="${y+4}" fill="#3d5580" font-size="8" text-anchor="end">${fmtM(maxY*g)}</text>`);
+  });
+
+  for(let t=0;t<T;t++){
+    const x=ml+(t+0.15)*(pw/T);
+    const tot=rev_sfh[t]+rev_sfl[t]+rev_condo[t];
+    if(tot>0){
+      let y=mt+ph; // bottom
+      const bars=[
+        {v:rev_sfh[t],   c:'#2d7aff'},
+        {v:rev_sfl[t],   c:'#00d4b4'},
+        {v:rev_condo[t], c:'#a855f7'},
+      ];
+      bars.forEach(b=>{
+        if(b.v>0){
+          const bh=(b.v/maxY)*ph;
+          y-=bh;
+          s.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${b.c}" opacity="0.8" rx="1"/>`);
+        }
+      });
+    }
+    // CAPEX line
+    const cy=mt+ph-(capex[t]/maxY)*ph;
+    if(t<T-1){
+      const nx=ml+(t+1.5)*(pw/T);
+      const ny=mt+ph-(capex[t+1]/maxY)*ph;
+      s.push(`<line x1="${(x+bw/2).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(nx-bw*0.15).toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ffa620" stroke-width="1.3" opacity="0.8"/>`);
+    }
+  }
+  for(let t=0;t<T;t+=6){
+    const x=ml+(t+0.5)*(pw/T);
+    s.push(`<text x="${x.toFixed(1)}" y="${H-mb+12}" fill="#3d5580" font-size="8" text-anchor="middle">M${t}</text>`);
+  }
+  // Legend
+  s.push(`<rect x="${ml}" y="1" width="7" height="7" fill="#2d7aff" rx="1"/><text x="${ml+9}" y="9" fill="#7b94c4" font-size="8">SFH</text>`);
+  s.push(`<rect x="${ml+35}" y="1" width="7" height="7" fill="#00d4b4" rx="1"/><text x="${ml+44}" y="9" fill="#7b94c4" font-size="8">SFL</text>`);
+  s.push(`<rect x="${ml+70}" y="1" width="7" height="7" fill="#a855f7" rx="1"/><text x="${ml+79}" y="9" fill="#7b94c4" font-size="8">Condo</text>`);
+  s.push(`<line x1="${ml+115}" y1="5" x2="${ml+127}" y2="5" stroke="#ffa620" stroke-width="2"/><text x="${ml+129}" y="9" fill="#7b94c4" font-size="8">CAPEX</text>`);
+  s.push('</svg>');
+  return s.join('');
+}
+
+function buildCPChart(cp_bal, cp_draw, cp_repay, T) {
+  const W=760, H=120, ml=44, mr=15, mt=12, mb=20;
+  const pw=W-ml-mr, ph=H-mt-mb;
+  const maxBal=Math.max(...cp_bal,0.01)*1.1;
+  const bw=pw/T*0.55;
+
+  let s=[`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`];
+  [0.5,1].forEach(g=>{
+    const y=mt+ph*(1-g);
+    s.push(`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#1a2640" stroke-width="0.5"/>`);
+    s.push(`<text x="${ml-4}" y="${y+4}" fill="#3d5580" font-size="8" text-anchor="end">${fmtM(maxBal*g)}</text>`);
+  });
+  // Balance area
+  let aPath=`M ${ml} ${mt+ph}`;
+  for(let t=0;t<T;t++){
+    const x=ml+(t+0.5)*(pw/T);
+    const y=mt+ph-(cp_bal[t]/maxBal)*ph;
+    aPath+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  aPath+=` L ${W-mr} ${mt+ph} Z`;
+  s.push(`<path d="${aPath}" fill="#2d7aff" opacity="0.12"/>`);
+  let lPath='';
+  for(let t=0;t<T;t++){
+    const x=ml+(t+0.5)*(pw/T);
+    const y=mt+ph-(cp_bal[t]/maxBal)*ph;
+    lPath+=(t===0?'M':'L')+`${x.toFixed(1)},${y.toFixed(1)}`;
+  }
+  s.push(`<path d="${lPath}" fill="none" stroke="#2d7aff" stroke-width="1.8"/>`);
+  for(let t=0;t<T;t+=6){
+    const x=ml+(t+0.5)*(pw/T);
+    s.push(`<text x="${x.toFixed(1)}" y="${H-mb+12}" fill="#3d5580" font-size="8" text-anchor="middle">M${t}</text>`);
+  }
+  s.push(`<text x="${ml}" y="${mt-2}" fill="#7b94c4" font-size="8">Saldo Crédito Puente (MXN M)</text>`);
+  s.push('</svg>');
+  return s.join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SENSITIVITY ANALYSIS
+// ═══════════════════════════════════════════════════════════════
+
+function buildSensTable(varX, varY) {
+  const base = { ...currentParams };
+  const kBase = R.kpis;
+
+  const varDef = {
+    precio_sfh:    { label:'Precio SFH (M)',     vals:[2.6,2.8,3.0,3.2,3.4,3.6,3.8], fmt:v=>fmtM(v) },
+    sfh_abs:       { label:'Absorción SFH (u/m)',vals:[4,5,6,7,8,9,10], fmt:v=>v },
+    capex_m:       { label:'CAPEX (M)',           vals:[130,140,150,155,160,170,180], fmt:v=>fmtM(v) },
+    apreciacion_anual:{ label:'Apreciación',      vals:[0.02,0.04,0.06,0.08,0.10], fmt:v=>(v*100).toFixed(0)+'%' },
+    tiie:          { label:'TIIE',                vals:[0.07,0.08,0.09,0.095,0.10,0.11,0.12], fmt:v=>(v*100).toFixed(1)+'%' },
+    land_m:        { label:'Tierra (M)',           vals:[40,50,55,60,65,70,80], fmt:v=>fmtM(v) },
+  };
+
+  const xDef = varDef[varX] || varDef.precio_sfh;
+  const yDef = varDef[varY] || varDef.sfh_abs;
+
+  let rows=['<div class="sens-wrap"><table class="sens-table"><thead><tr>'];
+  rows.push(`<th>${yDef.label} \\ ${xDef.label}</th>`);
+  xDef.vals.forEach(xv=>{
+    const hilite = Math.abs(xv - base[varX]) < 1e-9;
+    rows.push(`<th${hilite?' style="color:var(--accent)"':''}>${xDef.fmt(xv)}</th>`);
+  });
+  rows.push('</tr></thead><tbody>');
+
+  yDef.vals.forEach(yv=>{
+    const yHilite = Math.abs(yv - base[varY]) < 1e-9;
+    rows.push(`<tr><th${yHilite?' style="color:var(--accent)"':''}>${yDef.fmt(yv)}</th>`);
+    xDef.vals.forEach(xv=>{
+      const tp = { ...base, [varX]:xv, [varY]:yv };
+      const tr = runModel(tp);
+      const tir = tr.kpis.tirLev;
+      const isBase = Math.abs(xv-base[varX])<1e-9 && Math.abs(yv-base[varY])<1e-9;
+      const color = tir>=18?'background:#00c87830;color:#00c878':
+                    tir>=16?'background:#ffa62020;color:#ffa620':
+                    tir>=13?'background:#ff3f5c15;color:#ff3f5c':
+                            'background:#ff3f5c30;color:#ff3f5c';
+      rows.push(`<td style="${color}${isBase?';outline:2px solid var(--accent);outline-offset:-2px':''}">${tir.toFixed(1)}%</td>`);
+    });
+    rows.push('</tr>');
+  });
+  rows.push('</tbody></table></div>');
+  rows.push(`<div style="display:flex;gap:16px;margin-top:10px;font-size:10px">
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#00c87830;border:1px solid #00c878;display:inline-block;border-radius:2px"></span>TIR ≥ 18%</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#ffa62020;border:1px solid #ffa620;display:inline-block;border-radius:2px"></span>16–18%</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#ff3f5c15;border:1px solid #ff3f5c;display:inline-block;border-radius:2px"></span>13–16%</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#ff3f5c30;border:1px solid #ff3f5c;display:inline-block;border-radius:2px"></span>&lt; 13%</span>
+    <span style="color:var(--text-3)">· Caso base resaltado</span>
+  </div>`);
+  return rows.join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INPUT GROUPS DEFINITION
+// ═══════════════════════════════════════════════════════════════
+
+const INPUT_GROUPS = [
+  {
+    title:'🏠 Unit Mix SFH',
+    inputs:[
+      {key:'sfh_units', label:'Unidades totales', unit:'u'},
+      {key:'sfh_abs',   label:'Absorción mensual', unit:'u/mes'},
+      {key:'precio_sfh',label:'Precio promedio', unit:'M MXN', step:0.1},
+    ]
+  },
+  {
+    title:'🏡 Unit Mix SFL',
+    inputs:[
+      {key:'sfl_units', label:'Unidades totales', unit:'u'},
+      {key:'sfl_abs',   label:'Absorción mensual', unit:'u/mes'},
+      {key:'precio_sfl',label:'Precio promedio', unit:'M MXN', step:0.05},
+    ]
+  },
+  {
+    title:'🏢 Unit Mix Condo',
+    inputs:[
+      {key:'condo_units',  label:'Unidades totales', unit:'u'},
+      {key:'condo_abs',    label:'Absorción mensual', unit:'u/mes'},
+      {key:'precio_condo', label:'Precio promedio', unit:'M MXN', step:0.1},
+    ]
+  },
+  {
+    title:'💰 Precios & Comercial',
+    inputs:[
+      {key:'apreciacion_anual', label:'Apreciación anual', unit:'%', scale:100, step:0.5},
+      {key:'comision_venta',    label:'Comisión de venta', unit:'%', scale:100, step:0.1},
+      {key:'titulacion_pct',    label:'Costos de titulación', unit:'%', scale:100, step:0.1},
+    ]
+  },
+  {
+    title:'🗓 Plan de pagos',
+    inputs:[
+      {key:'enganche_pct',       label:'Enganche', unit:'%', scale:100, step:1},
+      {key:'mensualidades_pct',  label:'Mensualidades', unit:'%', scale:100, step:1},
+      {key:'closing_lag',        label:'Meses hasta cierre', unit:'meses', step:1},
+    ]
+  },
+  {
+    title:'🏗 Costos de construcción',
+    inputs:[
+      {key:'land_m',       label:'Costo de tierra', unit:'M MXN', step:1},
+      {key:'capex_m',      label:'CAPEX construcción', unit:'M MXN', step:5},
+      {key:'opex_annual_m',label:'OPEX anual G&A', unit:'M MXN/año', step:0.5},
+    ]
+  },
+  {
+    title:'🏦 Crédito puente',
+    inputs:[
+      {key:'tiie',      label:'TIIE', unit:'%', scale:100, step:0.25},
+      {key:'cp_spread', label:'Spread', unit:'%', scale:100, step:0.25},
+      {key:'cp_aforo',  label:'Aforo', unit:'%', scale:100, step:1},
+      {key:'cp_max_m',  label:'Monto máximo', unit:'M MXN', step:5},
+    ]
+  },
+  {
+    title:'🏛 Fiscal & Macro',
+    inputs:[
+      {key:'isr_tasa', label:'Tasa ISR', unit:'%', scale:100, step:1},
+      {key:'wacc',     label:'WACC / Tasa descuento', unit:'%', scale:100, step:0.5},
+      {key:'months',   label:'Horizonte', unit:'meses', step:6},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// UI RENDERING
+// ═══════════════════════════════════════════════════════════════
+
+function renderInputGrid(containerId) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.innerHTML = INPUT_GROUPS.map(g=>`
+    <div class="input-group">
+      <div class="ig-title">${g.title}</div>
+      ${g.inputs.map(inp=>{
+        const scale = inp.scale || 1;
+        const val = (currentParams[inp.key]*scale).toFixed(inp.step<1?2:inp.step<0.1?1:1);
+        const def = (DEFAULTS[inp.key]*scale);
+        const changed = Math.abs(currentParams[inp.key]-DEFAULTS[inp.key])>1e-9;
+        return `<div class="input-row">
+          <div style="flex:1;min-width:0">
+            <div class="ir-label">${inp.label}</div>
+          </div>
+          <input class="num-in${changed?' changed':''}" data-key="${inp.key}" data-scale="${scale}"
+            type="number" value="${val}" step="${inp.step||1}"
+            oninput="onInputChange(this)">
+          <div class="unit-tag">${inp.unit}</div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function onInputChange(el) {
+  const key = el.dataset.key;
+  const scale = parseFloat(el.dataset.scale)||1;
+  const raw = parseFloat(el.value);
+  if(isNaN(raw)) return;
+  currentParams[key] = raw/scale;
+  el.classList.toggle('changed', Math.abs(currentParams[key]-DEFAULTS[key])>1e-9);
+  recalculate();
+}
+
+function resetToDefaults() {
+  currentParams = { ...DEFAULTS };
+  recalculate();
+  // Re-render inputs
+  ['input-grid','config-input-grid'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.querySelectorAll('.num-in').forEach(inp=>{
+      const scale = parseFloat(inp.dataset.scale)||1;
+      const def = DEFAULTS[inp.dataset.key];
+      if(def!==undefined){ inp.value=(def*scale).toFixed(1); inp.classList.remove('changed'); }
+    });
+  });
+}
+
+function recalculate() {
+  R = runModel(currentParams);
+  const k = R.kpis;
+  const now = new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const el = document.getElementById('last-calc');
+  if(el) el.textContent = now;
+  updateAll();
+}
+
+function updateAll() {
+  if(!R) return;
+  const k = R.kpis;
+  const tirColor = k.tirLev>=18?'green':k.tirLev>=15?'amber':'red';
+  const mulColor = k.multiple>=1.8?'green':k.multiple>=1.5?'amber':'red';
+
+  // Portfolio row
+  ['ptf-tir','ptf-delta'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){
+      if(id==='ptf-tir') el.textContent=k.tirLev.toFixed(1)+'%';
+      else {
+        const delta=(k.tirLev-18.2)*100;
+        el.textContent=(delta>=0?'+':'')+delta.toFixed(0)+' bps vs UW';
+        el.style.color = delta>=0?'var(--green)':'var(--red)';
+      }
+    }
+  });
+
+  // Cockpit KPIs (header)
+  const ckEl = document.getElementById('cockpit-kpis');
+  if(ckEl) ckEl.innerHTML = [
+    {l:'TIR LEV',v:k.tirLev.toFixed(1)+'%',c:tirColor},
+    {l:'VPN',v:'$'+fmtM(k.vpn),c:'blue'},
+    {l:'PEAK CAP',v:'$'+fmtM(k.peak),c:k.peak>100?'red':'amber'},
+    {l:'MÚLTIPLO',v:k.multiple.toFixed(2)+'×',c:mulColor},
+  ].map(i=>`<div style="text-align:right;padding:6px 12px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--rm);min-width:75px">
+    <div style="font-size:9px;color:var(--text-3);letter-spacing:1px;text-transform:uppercase">${i.l}</div>
+    <div style="font-family:var(--font-data);font-size:17px;font-weight:500;color:var(--${i.c})">${i.v}</div>
+  </div>`).join('');
+
+  // KPI Banner for cockpit
+  const kbEl = document.getElementById('cockpit-kpi-banner');
+  if(kbEl) kbEl.innerHTML = `<div class="kpi-banner">
+    <div class="kpi-b ${tirColor}">
+      <div class="kpi-b-label">TIR LEVERED</div>
+      <div class="kpi-b-val ${tirColor}">${k.tirLev.toFixed(1)}%</div>
+      <div class="kpi-b-sub">Payback: M${k.payback}</div>
+      <div class="kpi-b-delta ${k.tirLev>=18?'pos':'neg'}">${((k.tirLev-18.2)*100).toFixed(0)} bps vs UW</div>
+    </div>
+    <div class="kpi-b blue">
+      <div class="kpi-b-label">VPN (WACC ${(currentParams.wacc*100).toFixed(0)}%)</div>
+      <div class="kpi-b-val blue">$${fmtM(k.vpn)}</div>
+      <div class="kpi-b-sub">${k.vpn>0?'Crea valor':'Destruye valor'}</div>
+    </div>
+    <div class="kpi-b ${mulColor}">
+      <div class="kpi-b-label">EQUITY MULTIPLE</div>
+      <div class="kpi-b-val ${mulColor}">${k.multiple.toFixed(2)}×</div>
+      <div class="kpi-b-sub">Retorno / Inversión</div>
+    </div>
+    <div class="kpi-b ${k.peak>100?'red':'amber'}">
+      <div class="kpi-b-label">PEAK CAPITAL</div>
+      <div class="kpi-b-val ${k.peak>100?'red':'amber'}">$${fmtM(k.peak)}</div>
+      <div class="kpi-b-sub">CP max: $${fmtM(k.cpMaxBal)}</div>
+    </div>
+    <div class="kpi-b ${k.marginBruto>=0.30?'green':'amber'}">
+      <div class="kpi-b-label">MARGEN BRUTO</div>
+      <div class="kpi-b-val ${k.marginBruto>=0.30?'green':'amber'}">${fmtPct(k.marginBruto)}</div>
+      <div class="kpi-b-sub">GP: $${fmtM(k.grossProfit)}</div>
+    </div>
+    <div class="kpi-b ${k.netIncome>0?'green':'red'}">
+      <div class="kpi-b-label">NET INCOME</div>
+      <div class="kpi-b-val ${k.netIncome>0?'green':'red'}">$${fmtM(k.netIncome)}</div>
+      <div class="kpi-b-sub">ISR: $${fmtM(k.totIsr)}</div>
+    </div>
+  </div>`;
+
+  // Cockpit Resumen tab
+  const ckpl = document.getElementById('ck-pl');
+  if(ckpl) {
+    ckpl.innerHTML = [
+      {l:'Ingresos brutos',v:fmtM(k.grossRev),c:'text-1'},
+      {l:'Revenue neto (accrual)',v:fmtM(k.totRev),c:'text-1'},
+      {l:'− CAPEX construcción',v:fmtM(k.totCapex),c:'text-3',indent:true},
+      {l:'− Tierra',v:fmtM(k.totLand),c:'text-3',indent:true},
+      {l:'= Utilidad Bruta',v:fmtM(k.grossProfit),c:'green',bold:true},
+      {l:'− OPEX G&A',v:fmtM(k.totOpex),c:'text-3',indent:true},
+      {l:'− Comisiones venta',v:fmtM(k.totComisiones),c:'text-3',indent:true},
+      {l:'− Titulación',v:fmtM(k.totTitul),c:'text-3',indent:true},
+      {l:'= Utilidad Operativa',v:fmtM(k.operatingProfit),c:'accent',bold:true},
+      {l:'− Intereses CP',v:fmtM(k.totInterest),c:'text-3',indent:true},
+      {l:'= EBIT',v:fmtM(k.ebit),c:'accent'},
+      {l:'− ISR ('+fmtPct(currentParams.isr_tasa)+')',v:fmtM(k.totIsr),c:'text-3',indent:true},
+      {l:'= Net Income',v:fmtM(k.netIncome),c:k.netIncome>0?'green':'red',bold:true},
+    ].map(r=>`<div style="display:flex;justify-content:space-between;padding:4px ${r.indent?'4px 4px 16px':'4px'};border-bottom:1px solid var(--border);font-size:11.5px${r.bold?';font-weight:600':''}">
+      <span style="color:var(--${r.indent?'text-3':'text-2'})">${r.l}</span>
+      <span style="font-family:var(--font-data);font-size:11.5px;color:var(--${r.c})">$${r.v}</span>
+    </div>`).join('');
+  }
+
+  const ckfin = document.getElementById('ck-fin');
+  if(ckfin) ckfin.innerHTML = [
+    {l:'CAPEX total',v:'$'+fmtM(k.totCapex+k.totLand)},
+    {l:'CP financia ('+fmtPct(currentParams.cp_aforo)+')',v:'$'+fmtM(k.cpMaxBal),c:'accent'},
+    {l:'Equity en construcción',v:'$'+fmtM(Math.max(0,k.totCapex*( 1-currentParams.cp_aforo))),c:'amber'},
+    {l:'Peak Capital total',v:'$'+fmtM(k.peak),c:k.peak>100?'red':'amber'},
+    {l:'Intereses totales CP',v:'$'+fmtM(k.totInterest),c:'text-2'},
+    {l:'Tasa efectiva CP',v:((currentParams.tiie+currentParams.cp_spread)*100).toFixed(2)+'%',c:'text-2'},
+    {l:'Payback period',v:'Mes '+k.payback,c:'green'},
+  ].map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+    <span style="color:var(--text-2)">${r.l}</span>
+    <span style="font-family:var(--font-data);color:var(--${r.c||'text-1'})">${r.v}</span>
+  </div>`).join('');
+
+  const ckst = document.getElementById('ck-status');
+  if(ckst) ckst.innerHTML = [
+    {icon:'✅',text:'Motor financiero activo',sub:'Cálculo en tiempo real'},
+    {icon: k.tirLev>=15?'✅':'⚠️', text:`TIR ${k.tirLev.toFixed(1)}% — Hurdle 15%`, sub:k.tirLev>=15?'Supera hurdle rate':'Por debajo del hurdle', c:k.tirLev>=15?'green-dim':'amber-dim'},
+    {icon:k.multiple>=1.5?'✅':'⚠️', text:`Múltiplo ${k.multiple.toFixed(2)}× — Mín 1.5×`, sub:k.multiple>=1.5?'Supera mínimo':'Por debajo del mínimo', c:k.multiple>=1.5?'green-dim':'amber-dim'},
+    {icon:k.vpn>0?'✅':'❌', text:`VPN ${k.vpn>0?'positivo':'negativo'}`, sub:`$${fmtM(k.vpn)} a WACC ${fmtPct(currentParams.wacc)}`, c:k.vpn>0?'green-dim':'red-dim'},
+    {icon:'ℹ️',text:`${k.totalUnits} unidades · $${fmtM(k.grossRev)} ingresos brutos`,sub:'481 variables catalogadas'},
+  ].map(r=>`<div style="display:flex;gap:8px;padding:7px 8px;background:var(--${r.c||'bg-hover'});border-radius:var(--r);margin-bottom:5px;align-items:flex-start">
+    <span style="font-size:13px;flex-shrink:0">${r.icon}</span>
+    <div>
+      <div style="font-size:12px;color:var(--text-1)">${r.text}</div>
+      <div style="font-size:10px;color:var(--text-3)">${r.sub}</div>
+    </div>
+  </div>`).join('');
+
+  // Impact sidebar (in Proyección tab)
+  updateImpactSidebar();
+
+  // Resultados tab
+  updateResultados();
+  updateSensibilidad();
+  updatePyL();
+  updateFlujos();
+}
+
+function updateImpactSidebar() {
+  const el = document.getElementById('impact-sidebar');
+  if(!el||!R) return;
+  const k = R.kpis;
+  const uw = {tirLev:18.2, vpn:26.1, peak:78, multiple:1.95, marginBruto:0.301, netIncome:k.netIncome*1.15};
+  const items = [
+    {name:'TIR LEVERED', val:k.tirLev.toFixed(1)+'%', prev:'UW: '+uw.tirLev+'%',
+      delta:((k.tirLev-uw.tirLev)*100).toFixed(0)+' bps', neg:k.tirLev<uw.tirLev, c:k.tirLev>=18?'green':'amber'},
+    {name:'VPN (WACC '+fmtPct(currentParams.wacc)+')', val:'$'+fmtM(k.vpn), prev:'UW: $'+fmtM(uw.vpn),
+      delta:(k.vpn>=uw.vpn?'+':'')+fmtM(k.vpn-uw.vpn), neg:k.vpn<uw.vpn, c:'blue'},
+    {name:'EQUITY MULTIPLE', val:k.multiple.toFixed(2)+'×', prev:'UW: '+uw.multiple+'×',
+      delta:(k.multiple>=uw.multiple?'+':'')+((k.multiple-uw.multiple)).toFixed(2)+'×', neg:k.multiple<uw.multiple, c:k.multiple>=1.8?'green':'amber'},
+    {name:'PEAK CAPITAL', val:'$'+fmtM(k.peak), prev:'UW: $'+fmtM(uw.peak),
+      delta:(k.peak<=uw.peak?'':'+')+'$'+fmtM(k.peak-uw.peak), neg:k.peak>uw.peak, c:k.peak>100?'red':'amber'},
+    {name:'MARGEN BRUTO', val:fmtPct(k.marginBruto), prev:'UW: '+fmtPct(uw.marginBruto),
+      delta:((k.marginBruto-uw.marginBruto)*100).toFixed(0)+' bps', neg:k.marginBruto<uw.marginBruto, c:k.marginBruto>=0.28?'green':'amber'},
+    {name:'NET INCOME', val:'$'+fmtM(k.netIncome), prev:'Total proyecto',
+      delta:null, neg:false, c:k.netIncome>0?'green':'red'},
+  ];
+  el.innerHTML = items.map(i=>`<div class="imp-kpi">
+    <div class="imp-kpi-name">${i.name}</div>
+    <div class="imp-kpi-val" style="color:var(--${i.c})">${i.val}</div>
+    <div class="imp-kpi-row">
+      <div class="imp-kpi-prev">${i.prev}</div>
+      ${i.delta?`<div class="imp-delta ${i.neg?'neg':'pos'}">${i.delta}</div>`:''}
+    </div>
+  </div>`).join('');
+}
+
+function updateResultados() {
+  const el = document.getElementById('resultados-inner');
+  const ctEl = document.getElementById('ctab-resultados-tab');
+  const target = el || ctEl;
+  if(!target||!R) return;
+  const k = R.kpis;
+
+  const html = `
+    <div class="kpi-banner" style="grid-template-columns:repeat(6,1fr)">
+      <div class="kpi-b green"><div class="kpi-b-label">TIR LEVERED</div><div class="kpi-b-val ${k.tirLev>=18?'green':k.tirLev>=15?'amber':'red'}">${k.tirLev.toFixed(2)}%</div><div class="kpi-b-sub">anual MXN</div></div>
+      <div class="kpi-b blue"><div class="kpi-b-label">VPN</div><div class="kpi-b-val blue">$${fmtM(k.vpn)}</div><div class="kpi-b-sub">WACC ${fmtPct(currentParams.wacc)}</div></div>
+      <div class="kpi-b amber"><div class="kpi-b-label">PEAK CAPITAL</div><div class="kpi-b-val amber">$${fmtM(k.peak)}</div><div class="kpi-b-sub">Mes ${k.payback} payback</div></div>
+      <div class="kpi-b ${k.multiple>=1.8?'green':'amber'}"><div class="kpi-b-label">EQUITY MULTIPLE</div><div class="kpi-b-val ${k.multiple>=1.8?'green':'amber'}">${k.multiple.toFixed(2)}×</div><div class="kpi-b-sub">ret/inv</div></div>
+      <div class="kpi-b ${k.marginBruto>=0.28?'green':'amber'}"><div class="kpi-b-label">MARGEN BRUTO</div><div class="kpi-b-val ${k.marginBruto>=0.28?'green':'amber'}">${fmtPct(k.marginBruto)}</div><div class="kpi-b-sub">$${fmtM(k.grossProfit)}</div></div>
+      <div class="kpi-b ${k.netIncome>0?'green':'red'}"><div class="kpi-b-label">NET INCOME</div><div class="kpi-b-val ${k.netIncome>0?'green':'red'}">$${fmtM(k.netIncome)}</div><div class="kpi-b-sub">ISR $${fmtM(k.totIsr)}</div></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Flujo de Caja Mensual + Equity Acumulado</div>
+      <div class="chart-sub">Barras = CF mensual (verde +, rojo −) · Línea azul = acumulado · ◆ = Peak Capital · Verde = Payback</div>
+      ${buildCFChart(R.cf_eq, R.cum_eq, R.T)}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="chart-wrap" style="margin-bottom:0">
+        <div class="chart-title">Revenue por Producto vs CAPEX</div>
+        <div class="chart-sub">Barras apiladas accrual al cierre · Línea = CAPEX mensual</div>
+        ${buildRevChart(R.rev_sfh, R.rev_sfl, R.rev_condo, R.capex, R.T)}
+      </div>
+      <div class="chart-wrap" style="margin-bottom:0">
+        <div class="chart-title">Saldo Crédito Puente</div>
+        <div class="chart-sub">Evolución del saldo CP · máx $${fmtM(k.cpMaxBal)}</div>
+        ${buildCPChart(R.cp_bal, R.cp_draw, R.cp_repay, R.T)}
+      </div>
+    </div>
+  `;
+
+  if(el) el.innerHTML = html;
+  if(ctEl && ctEl !== el) ctEl.innerHTML = html;
+}
+
+function updateSensibilidad() {
+  const els = ['sensibilidad-inner', 'ctab-sensibilidad-tab'];
+  const inner = `
+    <div class="sec-hdr" style="margin-bottom:12px">
+      <div>
+        <div class="sec-title" style="font-size:14px">Análisis de Sensibilidad — TIR Levered</div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px">Cada celda muestra TIR recalculada. Caso base resaltado.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:11px;color:var(--text-2)">Eje X:</label>
+        <select id="sens-x" class="num-in" style="width:auto;text-align:left" onchange="refreshSens()">
+          <option value="precio_sfh" selected>Precio SFH</option>
+          <option value="sfh_abs">Absorción SFH</option>
+          <option value="capex_m">CAPEX</option>
+          <option value="apreciacion_anual">Apreciación</option>
+          <option value="tiie">TIIE</option>
+          <option value="land_m">Tierra</option>
+        </select>
+        <label style="font-size:11px;color:var(--text-2)">Eje Y:</label>
+        <select id="sens-y" class="num-in" style="width:auto;text-align:left" onchange="refreshSens()">
+          <option value="sfh_abs" selected>Absorción SFH</option>
+          <option value="precio_sfh">Precio SFH</option>
+          <option value="capex_m">CAPEX</option>
+          <option value="apreciacion_anual">Apreciación</option>
+          <option value="tiie">TIIE</option>
+          <option value="land_m">Tierra</option>
+        </select>
+      </div>
+    </div>
+    <div id="sens-table-container">${buildSensTable('precio_sfh','sfh_abs')}</div>
+  `;
+  els.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=inner;
+  });
+}
+
+function refreshSens() {
+  const x=document.getElementById('sens-x');
+  const y=document.getElementById('sens-y');
+  if(!x||!y) return;
+  ['sens-table-container','ctab-sensibilidad-tab'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&id==='sens-table-container') el.innerHTML=buildSensTable(x.value,y.value);
+  });
+}
+
+function updatePyL() {
+  const k = R.kpis;
+  const rows = [
+    {l:'Ingresos brutos (precio × unidades)', v:k.grossRev, c:'text-1', sep:false},
+    {l:'− Ajuste apreciación & mix', v:k.totRev-k.grossRev, c:'text-3', sep:false, indent:true},
+    {l:'Ingreso neto reconocido', v:k.totRev, c:'text-1', sep:false, bold:true},
+    {l:'', sep:true},
+    {l:'− Costo terreno', v:-k.totLand, c:'text-3', indent:true},
+    {l:'− CAPEX construcción', v:-k.totCapex, c:'text-3', indent:true},
+    {l:'Utilidad bruta', v:k.grossProfit, c:k.grossProfit>0?'green':'red', bold:true},
+    {l:'Margen bruto', v:null, pct:k.marginBruto, c:k.marginBruto>=0.28?'green':'amber'},
+    {l:'', sep:true},
+    {l:'− OPEX G&A', v:-k.totOpex, c:'text-3', indent:true},
+    {l:'− Comisiones de venta', v:-k.totComisiones, c:'text-3', indent:true},
+    {l:'− Costos de titulación', v:-k.totTitul, c:'text-3', indent:true},
+    {l:'Utilidad operativa (EBITDA aprox)', v:k.operatingProfit, c:'accent', bold:true},
+    {l:'', sep:true},
+    {l:'− Intereses crédito puente', v:-k.totInterest, c:'text-3', indent:true},
+    {l:'EBIT', v:k.ebit, c:'accent'},
+    {l:'', sep:true},
+    {l:'− ISR ('+fmtPct(currentParams.isr_tasa)+')', v:-k.totIsr, c:'text-3', indent:true},
+    {l:'Utilidad neta (Net Income)', v:k.netIncome, c:k.netIncome>0?'green':'red', bold:true},
+    {l:'', sep:true},
+    {l:'────── Retornos de equity ──────', v:null, c:'text-4'},
+    {l:'Peak Capital (max equity en riesgo)', v:-k.peak, c:'amber'},
+    {l:'Equity Multiple', v:null, pct:k.multiple, c:k.multiple>=1.8?'green':'amber', pctUnit:'×'},
+    {l:'Payback period', v:null, months:k.payback, c:'green'},
+    {l:'TIR Levered', v:null, pct:k.tirLev/100, c:k.tirLev>=15?'green':'red', pctSuffix:''},
+    {l:'VPN (WACC '+fmtPct(currentParams.wacc)+')', v:k.vpn, c:k.vpn>0?'green':'red'},
+  ];
+
+  const html = `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-family:var(--font-head);font-size:14px;font-weight:600">
+      Estado de Resultados — Kulkana E1 · Proyecto completo (MXN M)
+      <span style="font-family:var(--font-data);font-size:10px;color:var(--text-3);font-weight:400;margin-left:8px">Base: ${currentParams.sfh_units+currentParams.sfl_units+currentParams.condo_units} unidades · ${currentParams.months} meses</span>
+    </div>
+    ${rows.map(r=>{
+      if(r.sep) return `<div style="height:1px;background:var(--border-mid);margin:2px 0"></div>`;
+      if(r.v===null&&r.pct===undefined&&r.months===undefined) return `<div style="padding:6px 16px;font-size:10px;color:var(--text-4)">${r.l}</div>`;
+      const fval = r.months!==undefined ? `Mes ${r.months}` :
+                    r.pct!==undefined ? (r.pctUnit ? r.pct.toFixed(2)+r.pctUnit : fmtPct(r.pct)+(r.pctSuffix||' anual')) :
+                    (r.v<0?'-$':'')+fmtM(Math.abs(r.v));
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 16px;border-bottom:1px solid var(--border);font-size:12.5px${r.bold?';font-weight:600':''}">
+        <span style="color:var(--${r.indent?'text-3':'text-2'})${r.indent?';padding-left:14px':''}">${r.l}</span>
+        <span style="font-family:var(--font-data);font-size:12.5px;color:var(--${r.c})">${fval}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  ['pyl-inner','ctab-pyl-tab'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=html;
+  });
+}
+
+function updateFlujos() {
+  if(!R) return;
+  const T=R.T;
+  const rows = [];
+  for(let t=0; t<T; t++) {
+    const rev = R.rev_sfh[t]+R.rev_sfl[t]+R.rev_condo[t];
+    const cob = R.col_eng[t]+R.col_men[t]+R.col_esc_cash[t];
+    const costs = R.capex[t]+R.opex[t]+R.comisiones[t]+R.titul[t];
+    rows.push([t,cob,rev,costs,R.cp_draw[t]-R.cp_repay[t],R.cp_int[t],R.isr[t],R.cf_eq[t],R.cum_eq[t],R.cp_bal[t]]);
+  }
+
+  const html = `
+    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
+      Flujo mensual completo · todas las cifras en MXN millones
+    </div>
+    <div class="monthly-table-wrap">
+      <table class="dt">
+        <thead><tr>
+          <th>Mes</th><th>Cobranza</th><th>Revenue</th><th>Costos</th>
+          <th>CF CP</th><th>Interés CP</th><th>ISR</th>
+          <th>CF Equity</th><th>CF Acumulado</th><th>Saldo CP</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map(r=>`<tr>
+            <td class="mono" style="color:var(--text-3)">M${r[0]}</td>
+            <td class="mono" style="color:var(--teal)">${r[1]>0.001?'+'+r[1].toFixed(1):'-'}</td>
+            <td class="mono" style="color:var(--accent)">${r[2]>0.001?r[2].toFixed(1):'-'}</td>
+            <td class="mono" style="color:var(--red)">${r[3]>0.001?'-'+r[3].toFixed(1):'-'}</td>
+            <td class="mono" style="color:${r[4]>0?'var(--green)':'var(--amber)'}">${r[4]!==0?(r[4]>0?'+':'')+r[4].toFixed(1):'-'}</td>
+            <td class="mono" style="color:var(--text-3)">${r[5]>0.001?'-'+r[5].toFixed(2):'-'}</td>
+            <td class="mono" style="color:var(--amber)">${r[6]>0.001?'-'+r[6].toFixed(1):'-'}</td>
+            <td class="mono" style="font-weight:500;color:${r[7]>=0?'var(--green)':'var(--red)'}">${r[7].toFixed(1)}</td>
+            <td class="mono" style="font-weight:500;color:${r[8]>=0?'var(--teal)':'var(--amber)'}">${r[8].toFixed(1)}</td>
+            <td class="mono" style="color:var(--accent)">${r[9]>0.001?r[9].toFixed(1):'-'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+
+  ['flujos-inner','ctab-flujos-tab'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=html;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAV & TABS
+// ═══════════════════════════════════════════════════════════════
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  const bcs = {portfolio:['Portafolio'],cockpit:['Portafolio','Kulkana — E1'],
+    resultados:['Kulkana','Resultados'],sensibilidad:['Kulkana','Sensibilidad'],
+    pyl:['Kulkana','P&L'],flujos:['Kulkana','Flujos Mensuales'],
+    versiones:['Kulkana','Versiones'],config:['Kulkana','Supuestos'],
+    proyeccion:['Kulkana','Proyección']};
+  const parts=bcs[id]||[id];
+  document.getElementById('bc').innerHTML=parts.map((p,i)=>
+    i<parts.length-1?`<span class="bc-link">${p}</span><span class="bc-sep">›</span>`
+    :`<span class="bc-curr">${p}</span>`).join('');
+
+  // Mirror standalone pages to cockpit content
+  const mirrors={resultados:'resultados-inner',sensibilidad:'sensibilidad-inner',pyl:'pyl-inner',flujos:'flujos-inner',proyeccion:'ctab-proyeccion-tab'};
+  if(id==='proyeccion'){renderInputGrid('config-input-grid');renderInputGrid('input-grid');}
+}
+
+function showCockpitTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('ctab-'+id)?.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// VERSIONES PAGE
+// ═══════════════════════════════════════════════════════════════
+
+function renderVersiones() {
+  const el = document.getElementById('ver-timeline');
+  if(!el||!R) return;
+  const k=R.kpis;
+  const versions=[
+    {id:'v2.3',status:'DRAFT',active:true,date:'Apr 10, 2026',user:'Raúl · Finanzas',
+     comment:'Actualización reales Mar 2026. Ajuste absorción SFH y costo CAPEX.',
+     deltas:[['TIR',k.tirLev.toFixed(1)+'%',k.tirLev>=18.2],['VPN','$'+fmtM(k.vpn),k.vpn>=26],['Múltiplo',k.multiple.toFixed(2)+'×',k.multiple>=1.9]]},
+    {id:'v2.2',status:'APPROVED',active:false,date:'Mar 15, 2026',user:'Ana Ramos · Dirección',
+     comment:'Cierre Feb 2026. Absorción ajustada 14→11 u/mes por análisis de mercado.',
+     deltas:[['TIR','17.8%',false],['VPN','$25.1M',false],['Múltiplo','1.89×',true]]},
+    {id:'v2.1',status:'APPROVED',active:false,date:'Feb 12, 2026',user:'Raúl · Finanzas',
+     comment:'Sin variaciones materiales respecto a UW.',
+     deltas:[['TIR','18.5%',true],['Múltiplo','1.97×',true]]},
+    {id:'v2.0',status:'UNDERWRITING',active:false,date:'Nov 01, 2025',user:'Comité de Inversión',
+     comment:'Versión UW aprobada. TIR base 18.2%, Peak $78M.',
+     deltas:[['TIR','18.2%',true],['VPN','$26.1M',true],['Peak','$78M',true]]},
+  ];
+  el.innerHTML=versions.map(v=>`
+    <div style="position:relative;margin-bottom:14px;padding:12px 14px;background:var(--bg-card);border:1px solid var(--${v.active?'accent':'border'});border-radius:var(--rm)">
+      <div style="position:absolute;left:-16px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--${v.active?'accent':'bg-card'});border:2px solid var(--${v.active?'accent':'border'})"></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-family:var(--font-data);font-size:12px;font-weight:500;color:var(--${v.active?'accent':'text-1'})">${v.id} — ${v.status}</span>
+        <span style="font-size:10px;color:var(--text-3)">${v.date}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-2);margin-bottom:5px">${v.user}</div>
+      <div style="font-size:11.5px;line-height:1.5;color:var(--text-1);margin-bottom:8px">${v.comment}</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        ${v.deltas.map(d=>`<span style="font-family:var(--font-data);font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--${d[2]?'green':'red'});color:var(--${d[2]?'green':'red'});background:var(--${d[2]?'green':'red'}-dim)">${d[0]}: ${d[1]}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+(function init() {
+  R = runModel(currentParams);
+  renderInputGrid('input-grid');
+  renderInputGrid('config-input-grid');
+  renderVersiones();
+  updateAll();
+  showPage('cockpit', document.getElementById('nav-cockpit'));
+
+  // Auto-show resultados tab in cockpit after load
+  setTimeout(()=>{
+    showCockpitTab('resumen', document.querySelectorAll('.tab')[0]);
+  }, 100);
+})();
+</script>
+</body>
+</html>
